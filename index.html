@@ -1,22 +1,187 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spotify OAuth Redirect</title>
-  <style>
-    :root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
-    body { max-width: 42rem; margin: 10vh auto; padding: 0 1.25rem; }
-    code { overflow-wrap: anywhere; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>iPod Spotify</title>
+<style>
+:root{--ipod-bg:#e0e0e0;--screen-bg:#cbd5e1;--wheel-bg:#f1f5f9;--wheel-text:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{background:#1e293b;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+.ipod{width:360px;height:600px;background:var(--ipod-bg);border-radius:30px;box-shadow:inset 0 4px 6px rgba(255,255,255,.6),inset 0 -4px 6px rgba(0,0,0,.2),0 20px 25px -5px rgba(0,0,0,.5);padding:25px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative}
+.screen{width:100%;height:220px;background:var(--screen-bg);border:4px solid #334155;border-radius:8px;box-shadow:inset 0 3px 10px rgba(0,0,0,.3);overflow:hidden;display:flex;flex-direction:column;color:#0f172a}
+.screen-header{height:30px;background:linear-gradient(#94a3b8,#cbd5e1);display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:12px;font-weight:bold;border-bottom:1px solid #64748b}
+.screen-content{flex:1;padding:10px;overflow-y:auto}
+.menu-item{padding:6px 8px;font-size:14px;display:flex;justify-content:space-between;cursor:pointer}
+.menu-item.active{background:#0284c7;color:#fff}
+.click-wheel{width:260px;height:260px;background:var(--wheel-bg);border-radius:50%;position:relative;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),inset 0 2px 4px rgba(255,255,255,.8);display:flex;justify-content:center;align-items:center;touch-action:none}
+.center-button{width:85px;height:85px;background:#e2e8f0;border-radius:50%;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);border:1px solid #cbd5e1;cursor:pointer;z-index:10}
+.wheel-label{position:absolute;font-size:13px;font-weight:bold;color:var(--wheel-text);cursor:pointer}
+.label-menu{top:20px}.label-next{right:20px}.label-prev{left:20px}.label-play{bottom:20px}
+.auth-overlay{position:absolute;inset:0;background:rgba(15,23,42,.95);border-radius:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px;color:#fff;text-align:center;z-index:100}
+.auth-btn{background:#1db954;color:#fff;border:none;padding:12px 24px;border-radius:25px;font-weight:bold;margin-top:20px;cursor:pointer;font-size:16px}
+.now-playing{font-size:13px;padding:8px}
+</style>
 </head>
 <body>
-  <main>
-    <h1>Spotify OAuth redirect</h1>
-    <p>This GitHub Pages site is configured as a Spotify OAuth redirect URI.</p>
-    <p>Register this exact URI in your Spotify app settings:</p>
-    <p><code>https://hlcmn.github.io/spotify-oauth-redirect/</code></p>
-    <p>This static page only receives the redirect; it does not exchange authorization codes or manage tokens. Complete OAuth in your application, preferably with Spotify's Authorization Code with PKCE flow.</p>
-  </main>
+<div class="ipod">
+  <div id="auth-screen" class="auth-overlay">
+    <h2>iPod Spotify</h2>
+    <p style="margin-top:15px;font-size:14px;opacity:.8">Mit Spotify Premium verbinden, um das Click Wheel zu nutzen.</p>
+    <button class="auth-btn" onclick="login()">Mit Spotify verbinden</button>
+  </div>
+  <div class="screen">
+    <div class="screen-header">
+      <span>iPod</span>
+      <span id="play-status">&#9632;</span>
+    </div>
+    <div class="screen-content" id="display"></div>
+  </div>
+  <div class="click-wheel" id="wheel">
+    <div class="wheel-label label-menu" id="btn-menu">MENU</div>
+    <div class="wheel-label label-next" id="btn-next">&#9654;&#9654;</div>
+    <div class="wheel-label label-prev" id="btn-prev">&#9664;&#9664;</div>
+    <div class="wheel-label label-play" id="btn-play">&#9654;&#8545;</div>
+    <div class="center-button" id="btn-center"></div>
+  </div>
+</div>
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+<script>
+const CLIENT_ID = '0b1ef6294a5a4b718e88303c978c7d45';
+const REDIRECT_URI = 'https://hlcmn.github.io/spotify-oauth-redirect/';
+const SCOPES = ['streaming','user-read-email','user-read-private','user-modify-playback-state','user-read-playback-state'].join(' ');
+
+let accessToken = null, player = null, deviceId = null;
+const menuItems = ['Musik', 'Alben hinzuf\u00fcgen', 'Einstellungen'];
+let activeIndex = 0;
+
+function updateMenu(){
+  document.getElementById('display').innerHTML = menuItems.map((item, idx) =>
+    `<div class="menu-item ${idx === activeIndex ? 'active' : ''}"><span>${item}</span><span>&gt;</span></div>`
+  ).join('');
+}
+
+// PKCE helpers
+async function sha256(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function randomString(len){
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  let out = '';
+  const arr = crypto.getRandomValues(new Uint8Array(len));
+  for (let i=0;i<len;i++) out += chars[arr[i] % chars.length];
+  return out;
+}
+
+async function login(){
+  const verifier = randomString(64);
+  const challenge = await sha256(verifier);
+  sessionStorage.setItem('verifier', verifier);
+  const url = 'https://accounts.spotify.com/authorize'
+    + '?client_id=' + CLIENT_ID
+    + '&response_type=code'
+    + '&redirect_uri=' + encodeURIComponent(REDIRECT_URI)
+    + '&code_challenge_method=S256'
+    + '&code_challenge=' + challenge
+    + '&scope=' + encodeURIComponent(SCOPES);
+  window.location.href = url;
+}
+
+async function exchangeCode(code){
+  const verifier = sessionStorage.getItem('verifier');
+  const res = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: {'Content-Type':'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({
+      client_id: CLIENT_ID,
+      grant_type: 'authorization_code',
+      code: code,
+      redirect_uri: REDIRECT_URI,
+      code_verifier: verifier
+    })
+  });
+  const data = await res.json();
+  if (data.access_token) {
+    accessToken = data.access_token;
+    sessionStorage.setItem('expires_at', Date.now() + data.expires_in * 1000);
+    sessionStorage.setItem('refresh_token', data.refresh_token || '');
+    initSDK();
+  } else {
+    document.getElementById('auth-screen').innerHTML = '<p>Login fehlgeschlagen: ' + (data.error_description || data.error) + '</p>';
+  }
+}
+
+function initSDK(){
+  document.getElementById('auth-screen').style.display = 'none';
+  window.onSpotifyWebPlaybackSDKReady = () => {
+    player = new Spotify.Player({
+      name: 'iPod Web Player',
+      getOAuthToken: cb => { cb(accessToken); },
+      volume: 0.5
+    });
+    player.addListener('ready', ({device_id}) => {
+      deviceId = device_id;
+      document.getElementById('display').innerHTML = '<div class="now-playing">Bereit. Ger\u00e4t in Spotify w\u00e4hlbar.</div>';
+    });
+    player.addListener('not_ready', () => {});
+    player.addListener('player_state_changed', state => {
+      if (state) {
+        document.getElementById('play-status').innerHTML = state.paused ? '&#9632;' : '&#9654;';
+        document.getElementById('display').innerHTML = '<div class="now-playing"><b>' + state.track_window.current_track.name + '</b><br>' + state.track_window.current_track.artists.map(a=>a.name).join(', ') + '</div>';
+      }
+    });
+    player.connect();
+  };
+  // SDK may already be loaded
+  if (window.Spotify) window.onSpotifyWebPlaybackSDKReady();
+}
+
+async function checkAuth(){
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) {
+    window.history.replaceState({}, '', REDIRECT_URI);
+    await exchangeCode(code);
+    return;
+  }
+  const expiresAt = sessionStorage.getItem('expires_at');
+  if (expiresAt && Date.now() < Number(expiresAt)) {
+    accessToken = sessionStorage.getItem('access_token');
+    if (accessToken) initSDK();
+  }
+}
+
+// store token after exchange for reuse
+const _origExchange = exchangeCode;
+
+// Wheel gestures
+let angleStart = 0;
+const wheel = document.getElementById('wheel');
+wheel.addEventListener('touchstart', e => {
+  const r = wheel.getBoundingClientRect();
+  angleStart = Math.atan2(e.touches[0].clientY - (r.top + r.height/2), e.touches[0].clientX - (r.left + r.width/2));
+});
+wheel.addEventListener('touchmove', e => {
+  const r = wheel.getBoundingClientRect();
+  const a = Math.atan2(e.touches[0].clientY - (r.top + r.height/2), e.touches[0].clientX - (r.left + r.width/2));
+  let d = a - angleStart;
+  if (d > Math.PI) d -= 2*Math.PI;
+  if (d < -Math.PI) d += 2*Math.PI;
+  if (Math.abs(d) > 0.4) {
+    activeIndex = (activeIndex + (d > 0 ? 1 : -1) + menuItems.length) % menuItems.length;
+    updateMenu();
+    angleStart = a;
+  }
+});
+
+document.getElementById('btn-center').addEventListener('click', () => alert('Ausgew\u00e4hlt: ' + menuItems[activeIndex]));
+document.getElementById('btn-play').addEventListener('click', () => { if (player) player.togglePlay(); });
+document.getElementById('btn-next').addEventListener('click', () => { if (player) player.nextTrack(); });
+document.getElementById('btn-prev').addEventListener('click', () => { if (player) player.previousTrack(); });
+document.getElementById('btn-menu').addEventListener('click', () => updateMenu());
+
+window.onload = () => { checkAuth(); updateMenu(); };
+</script>
 </body>
 </html>
