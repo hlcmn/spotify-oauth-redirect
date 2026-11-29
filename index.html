@@ -9,179 +9,1399 @@
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 body{background:#1e293b;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
 .ipod{width:360px;height:600px;background:var(--ipod-bg);border-radius:30px;box-shadow:inset 0 4px 6px rgba(255,255,255,.6),inset 0 -4px 6px rgba(0,0,0,.2),0 20px 25px -5px rgba(0,0,0,.5);padding:25px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative}
-.screen{width:100%;height:220px;background:var(--screen-bg);border:4px solid #334155;border-radius:8px;box-shadow:inset 0 3px 10px rgba(0,0,0,.3);overflow:hidden;display:flex;flex-direction:column;color:#0f172a}
-.screen-header{height:30px;background:linear-gradient(#94a3b8,#cbd5e1);display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:12px;font-weight:bold;border-bottom:1px solid #64748b}
-.screen-content{flex:1;padding:10px;overflow-y:auto}
-.menu-item{padding:6px 8px;font-size:14px;display:flex;justify-content:space-between;cursor:pointer}
+.screen{width:100%;height:220px;background:var(--screen-bg);border:4px solid #334155;border-radius:8px;box-shadow:inset 0 3px 10px rgba(0,0,0,.3);overflow:hidden;display:flex;flex-direction:column;color:#0f172a;position:relative}
+.screen-header{height:30px;background:linear-gradient(#94a3b8,#cbd5e1);display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:12px;font-weight:bold;border-bottom:1px solid #64748b;flex-shrink:0}
+.screen-header span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.screen-content{flex:1;padding:6px;overflow-y:auto;position:relative}
+.menu-item{padding:6px 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-radius:3px;gap:8px}
 .menu-item.active{background:#0284c7;color:#fff}
+.menu-item.active .sub-text{color:#e0f2fe}
 .click-wheel{width:260px;height:260px;background:var(--wheel-bg);border-radius:50%;position:relative;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),inset 0 2px 4px rgba(255,255,255,.8);display:flex;justify-content:center;align-items:center;touch-action:none}
 .center-button{width:85px;height:85px;background:#e2e8f0;border-radius:50%;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);border:1px solid #cbd5e1;cursor:pointer;z-index:10}
-.wheel-label{position:absolute;font-size:13px;font-weight:bold;color:var(--wheel-text);cursor:pointer}
-.label-menu{top:20px}.label-next{right:20px}.label-prev{left:20px}.label-play{bottom:20px}
+.center-button:active{background:#cbd5e1}
+.wheel-label{position:absolute;font-size:13px;font-weight:bold;color:var(--wheel-text);cursor:pointer;padding:12px;z-index:5}
+.wheel-label:active{color:#475569}
+.label-menu{top:10px}.label-next{right:10px}.label-prev{left:10px}.label-play{bottom:10px}
 .auth-overlay{position:absolute;inset:0;background:rgba(15,23,42,.95);border-radius:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:30px;color:#fff;text-align:center;z-index:100}
 .auth-btn{background:#1db954;color:#fff;border:none;padding:12px 24px;border-radius:25px;font-weight:bold;margin-top:20px;cursor:pointer;font-size:16px}
-.now-playing{font-size:13px;padding:8px}
+.now-playing{font-size:12px;padding:4px;display:flex;flex-direction:column;height:100%;justify-content:space-between}
+
+/* Ergänzungen für Alben, Suche, Player & Toast */
+.item-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.item-thumb{width:30px;height:30px;border-radius:3px;object-fit:cover;background:#94a3b8;flex-shrink:0}
+.item-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.item-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.sub-text{font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.heart-btn{background:none;border:none;font-size:16px;cursor:pointer;line-height:1;padding:2px 4px;color:inherit}
+.heart-btn.saved{color:#e11d48}
+.menu-item.active .heart-btn.saved{color:#fda4af}
+.empty-msg{padding:18px 10px;text-align:center;font-size:12px;color:#334155;line-height:1.4}
+.search-bar{display:flex;gap:4px;margin-bottom:6px;position:sticky;top:0;background:var(--screen-bg);padding-bottom:4px;z-index:2}
+.search-input{flex:1;padding:5px 8px;border:1px solid #64748b;border-radius:4px;font-size:12px;background:#f8fafc;color:#0f172a;user-select:text;-webkit-user-select:text}
+.search-input:focus{outline:2px solid #0284c7}
+.search-btn{padding:5px 8px;background:#0284c7;color:#fff;border:none;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer}
+.album-banner{display:flex;align-items:center;gap:8px;padding:4px 6px 6px;border-bottom:1px solid #94a3b8;margin-bottom:4px}
+.album-banner img{width:38px;height:38px;border-radius:4px;object-fit:cover;background:#94a3b8;flex-shrink:0}
+.np-top{display:flex;gap:10px;align-items:center}
+.np-cover{width:76px;height:76px;border-radius:4px;object-fit:cover;background:#94a3b8;box-shadow:0 2px 5px rgba(0,0,0,.25);flex-shrink:0}
+.np-meta{min-width:0;flex:1}
+.np-title{font-weight:bold;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-artist{font-size:12px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.np-album{font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.np-device{font-size:10px;color:#0369a1;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress-wrap{margin-top:4px}
+.progress-bar{width:100%;height:6px;background:#94a3b8;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:#0284c7;width:0%}
+.progress-times{display:flex;justify-content:space-between;font-size:10px;color:#334155;margin-top:3px}
+.vol-row{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11px}
+.vol-slider{flex:1;height:4px;accent-color:#0284c7;cursor:pointer}
+.toast{position:absolute;bottom:6px;left:8px;right:8px;background:rgba(15,23,42,.92);color:#fff;font-size:11px;padding:6px 8px;border-radius:5px;text-align:center;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.sync-dot{font-size:10px;color:#0369a1;margin-right:4px}
 </style>
 </head>
 <body>
 <div class="ipod">
   <div id="auth-screen" class="auth-overlay">
     <h2>iPod Spotify</h2>
-    <p style="margin-top:15px;font-size:14px;opacity:.8">Mit Spotify Premium verbinden, um das Click Wheel zu nutzen.</p>
+    <p style="margin-top:15px;font-size:14px;opacity:.8">Steuere Spotify auf deinem iPhone per Spotify Connect.</p>
     <button class="auth-btn" onclick="login()">Mit Spotify verbinden</button>
   </div>
   <div class="screen">
     <div class="screen-header">
-      <span>iPod</span>
-      <span id="play-status">&#9632;</span>
+      <span id="header-title">iPod</span>
+      <span><span id="sync-indicator" class="sync-dot"></span><span id="play-status">&#9632;</span></span>
     </div>
     <div class="screen-content" id="display"></div>
+    <div id="toast" class="toast"></div>
   </div>
   <div class="click-wheel" id="wheel">
-    <div class="wheel-label label-menu" id="btn-menu">MENU</div>
-    <div class="wheel-label label-next" id="btn-next">&#9654;&#9654;</div>
-    <div class="wheel-label label-prev" id="btn-prev">&#9664;&#9664;</div>
-    <div class="wheel-label label-play" id="btn-play">&#9654;&#8545;</div>
-    <div class="center-button" id="btn-center"></div>
+    <div class="wheel-label label-menu" id="btn-menu" title="Hoch / Zurück">&#9650; MENU</div>
+    <div class="wheel-label label-next" id="btn-next" title="Hinein / Auswählen">&#9654;&#9654;</div>
+    <div class="wheel-label label-prev" id="btn-prev" title="Zurück">&#9664;&#9664;</div>
+    <div class="wheel-label label-play" id="btn-play" title="Runter">&#9660; &#9654;&#8545;</div>
+    <div class="center-button" id="btn-center" title="Play / Pause"></div>
   </div>
 </div>
-<script src="https://sdk.scdn.co/spotify-player.js"></script>
+
 <script>
 const CLIENT_ID = '0b1ef6294a5a4b718e88303c978c7d45';
 const REDIRECT_URI = 'https://hlcmn.github.io/spotify-oauth-redirect/';
-const SCOPES = ['streaming','user-read-email','user-read-private','user-modify-playback-state','user-read-playback-state'].join(' ');
+const SCOPES = [
+  'user-read-playback-state',
+  'user-modify-playback-state',
+  'user-read-currently-playing',
+  'user-library-read',
+  'user-library-modify'
+].join(' ');
 
-let accessToken = null, player = null, deviceId = null;
-const menuItems = ['Musik', 'Alben hinzuf\u00fcgen', 'Einstellungen'];
-let activeIndex = 0;
+const STORAGE_KEYS = {
+  ACCESS_TOKEN: 'ipod_sp_access_token',
+  REFRESH_TOKEN: 'ipod_sp_refresh_token',
+  EXPIRES_AT: 'ipod_sp_expires_at',
+  VERIFIER: 'ipod_sp_verifier',
+  ALBUMS: 'ipod_sp_saved_albums_v1',
+  TRACKS: 'ipod_sp_saved_tracks_v1',
+  DEVICE_ID: 'ipod_sp_preferred_device'
+};
 
-function updateMenu(){
-  document.getElementById('display').innerHTML = menuItems.map((item, idx) =>
-    `<div class="menu-item ${idx === activeIndex ? 'active' : ''}"><span>${item}</span><span>&gt;</span></div>`
-  ).join('');
+// App State
+let accessToken = localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) || null;
+let refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN) || null;
+let expiresAt = Number(localStorage.getItem(STORAGE_KEYS.EXPIRES_AT) || 0);
+let refreshPromise = null;
+
+let devices = [];
+let selectedDeviceId = localStorage.getItem(STORAGE_KEYS.DEVICE_ID) || null;
+let hasTransferredInitialPlayback = false;
+let pollTimer = null;
+
+let playerState = {
+  is_playing: false,
+  progress_ms: 0,
+  duration_ms: 0,
+  item: null,
+  device: null
+};
+
+// Bibliothek (aus localStorage vorinitialisiert)
+let savedAlbums = loadCache(STORAGE_KEYS.ALBUMS, []);
+let savedAlbumIds = new Set(savedAlbums.map(a => a.id));
+let savedTracks = loadCache(STORAGE_KEYS.TRACKS, []);
+let isSyncingLibrary = false;
+
+// Album-Tracks & Such-Status
+const albumTracksCache = new Map();
+let searchQuery = '';
+let searchResults = [];
+let searchContainsMap = {};
+let isSearching = false;
+
+// Navigation Stack: { id, title, activeIndex, params }
+let viewStack = [{ id: 'root', title: 'iPod', activeIndex: 0 }];
+let currentItems = [];
+let toastTimeout = null;
+
+function loadCache(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
 }
 
-// PKCE helpers
-async function sha256(str){
+function saveCache(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch (e) {
+    console.warn('Cache-Speicherfehler:', e);
+  }
+}
+
+function showToast(msg, duration = 2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function setSyncIndicator(text) {
+  const el = document.getElementById('sync-indicator');
+  if (el) el.textContent = text || '';
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatTime(ms) {
+  if (!ms || ms < 0) return '0:00';
+  const totalSec = Math.floor(ms / 1000);
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return min + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+// ============================================================================
+// 1. AUTH: PKCE + REFRESH TOKEN GRANT (OHNE CLIENT_SECRET)
+// ============================================================================
+async function sha256(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return btoa(String.fromCharCode(...new Uint8Array(buf)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
-function randomString(len){
+
+function randomString(len) {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
   let out = '';
   const arr = crypto.getRandomValues(new Uint8Array(len));
-  for (let i=0;i<len;i++) out += chars[arr[i] % chars.length];
+  for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
   return out;
 }
 
-async function login(){
+async function login() {
   const verifier = randomString(64);
   const challenge = await sha256(verifier);
-  sessionStorage.setItem('verifier', verifier);
+  localStorage.setItem(STORAGE_KEYS.VERIFIER, verifier);
   const url = 'https://accounts.spotify.com/authorize'
-    + '?client_id=' + CLIENT_ID
+    + '?client_id=' + encodeURIComponent(CLIENT_ID)
     + '&response_type=code'
     + '&redirect_uri=' + encodeURIComponent(REDIRECT_URI)
     + '&code_challenge_method=S256'
-    + '&code_challenge=' + challenge
+    + '&code_challenge=' + encodeURIComponent(challenge)
     + '&scope=' + encodeURIComponent(SCOPES);
   window.location.href = url;
 }
 
-async function exchangeCode(code){
-  const verifier = sessionStorage.getItem('verifier');
+function persistTokens(data) {
+  accessToken = data.access_token;
+  expiresAt = Date.now() + (Number(data.expires_in) || 3600) * 1000;
+  localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+  localStorage.setItem(STORAGE_KEYS.EXPIRES_AT, String(expiresAt));
+  if (data.refresh_token) {
+    refreshToken = data.refresh_token;
+    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
+  }
+}
+
+async function exchangeCode(code) {
+  const verifier = localStorage.getItem(STORAGE_KEYS.VERIFIER);
   const res = await fetch('https://accounts.spotify.com/api/token', {
     method: 'POST',
-    headers: {'Content-Type':'application/x-www-form-urlencoded'},
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       client_id: CLIENT_ID,
       grant_type: 'authorization_code',
       code: code,
       redirect_uri: REDIRECT_URI,
-      code_verifier: verifier
+      code_verifier: verifier || ''
     })
   });
   const data = await res.json();
-  if (data.access_token) {
-    accessToken = data.access_token;
-    sessionStorage.setItem('expires_at', Date.now() + data.expires_in * 1000);
-    sessionStorage.setItem('refresh_token', data.refresh_token || '');
-    initSDK();
+  if (res.ok && data.access_token) {
+    localStorage.removeItem(STORAGE_KEYS.VERIFIER);
+    persistTokens(data);
+    startApp();
   } else {
-    document.getElementById('auth-screen').innerHTML = '<p>Login fehlgeschlagen: ' + (data.error_description || data.error) + '</p>';
+    showAuthOverlay('Login fehlgeschlagen: ' + (data.error_description || data.error || 'Unbekannter Fehler'));
   }
 }
 
-function initSDK(){
-  document.getElementById('auth-screen').style.display = 'none';
-  window.onSpotifyWebPlaybackSDKReady = () => {
-    player = new Spotify.Player({
-      name: 'iPod Web Player',
-      getOAuthToken: cb => { cb(accessToken); },
-      volume: 0.5
+async function refreshAccessToken() {
+  if (!refreshToken) throw new Error('Kein Refresh-Token vorhanden');
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    const res = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+        client_id: CLIENT_ID
+      })
     });
-    player.addListener('ready', ({device_id}) => {
-      deviceId = device_id;
-      document.getElementById('display').innerHTML = '<div class="now-playing">Bereit. Ger\u00e4t in Spotify w\u00e4hlbar.</div>';
-    });
-    player.addListener('not_ready', () => {});
-    player.addListener('player_state_changed', state => {
-      if (state) {
-        document.getElementById('play-status').innerHTML = state.paused ? '&#9632;' : '&#9654;';
-        document.getElementById('display').innerHTML = '<div class="now-playing"><b>' + state.track_window.current_track.name + '</b><br>' + state.track_window.current_track.artists.map(a=>a.name).join(', ') + '</div>';
-      }
-    });
-    player.connect();
-  };
-  // SDK may already be loaded
-  if (window.Spotify) window.onSpotifyWebPlaybackSDKReady();
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+      logout(false);
+      throw new Error(data.error_description || data.error || 'Token-Refresh fehlgeschlagen');
+    }
+    persistTokens(data);
+    return accessToken;
+  })();
+
+  try {
+    return await refreshPromise;
+  } finally {
+    refreshPromise = null;
+  }
 }
 
-async function checkAuth(){
+function showAuthOverlay(msg) {
+  const authEl = document.getElementById('auth-screen');
+  authEl.style.display = 'flex';
+  if (msg) {
+    authEl.innerHTML = `
+      <h2>iPod Spotify</h2>
+      <p style="margin-top:15px;font-size:13px;opacity:.9">${escapeHtml(msg)}</p>
+      <button class="auth-btn" onclick="login()">Neu verbinden</button>
+    `;
+  }
+}
+
+function logout(clearLibrary = false) {
+  clearInterval(pollTimer);
+  pollTimer = null;
+  accessToken = null;
+  refreshToken = null;
+  expiresAt = 0;
+  localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.EXPIRES_AT);
+  if (clearLibrary) {
+    localStorage.removeItem(STORAGE_KEYS.ALBUMS);
+    localStorage.removeItem(STORAGE_KEYS.TRACKS);
+    savedAlbums = [];
+    savedAlbumIds = new Set();
+    savedTracks = [];
+  }
+  showAuthOverlay('Abgemeldet. Verbinde dich erneut mit Spotify.');
+}
+
+async function checkAuth() {
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
+  const authErr = params.get('error');
+
+  if (authErr) {
+    window.history.replaceState({}, '', window.location.pathname);
+    showAuthOverlay('Autorisierung abgebrochen: ' + authErr);
+    return;
+  }
+
   if (code) {
-    window.history.replaceState({}, '', REDIRECT_URI);
+    window.history.replaceState({}, '', window.location.pathname);
     await exchangeCode(code);
     return;
   }
-  const expiresAt = sessionStorage.getItem('expires_at');
-  if (expiresAt && Date.now() < Number(expiresAt)) {
-    accessToken = sessionStorage.getItem('access_token');
-    if (accessToken) initSDK();
+
+  if (accessToken && Date.now() < expiresAt - 30000) {
+    startApp();
+  } else if (refreshToken) {
+    try {
+      await refreshAccessToken();
+      startApp();
+    } catch (_) {
+      showAuthOverlay('Sitzung abgelaufen. Bitte erneut anmelden.');
+    }
   }
 }
 
-// store token after exchange for reuse
-const _origExchange = exchangeCode;
+// ============================================================================
+// 2. SPOTIFY API WRAPPER & FEHLERBEHANDLUNG (401, 403, 404, 429)
+// ============================================================================
+async function apiFetch(endpoint, options = {}, retryCount = 0) {
+  if (!accessToken || Date.now() >= expiresAt - 15000) {
+    if (refreshToken) {
+      await refreshAccessToken();
+    }
+  }
 
-// Wheel gestures
+  const url = endpoint.startsWith('http') ? endpoint : 'https://api.spotify.com' + endpoint;
+  const headers = Object.assign({}, options.headers || {}, {
+    'Authorization': 'Bearer ' + accessToken
+  });
+  if (options.body && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const res = await fetch(url, Object.assign({}, options, { headers }));
+
+  // 401: Token abgelaufen -> Refresh und Request wiederholen
+  if (res.status === 401 && retryCount < 1 && refreshToken) {
+    await refreshAccessToken();
+    return apiFetch(endpoint, options, retryCount + 1);
+  }
+
+  // 429: Rate Limit -> Retry-After beachten
+  if (res.status === 429 && retryCount < 3) {
+    const retryAfterSec = Number(res.headers.get('Retry-After') || 1);
+    showToast(`Rate-Limit: Warte ${retryAfterSec}s...`);
+    await new Promise(r => setTimeout(r, Math.min(retryAfterSec, 10) * 1000));
+    return apiFetch(endpoint, options, retryCount + 1);
+  }
+
+  if (res.status === 403) {
+    let detail = 'Kein Spotify Premium oder fehlende Berechtigung (Scope).';
+    try {
+      const errJson = await res.clone().json();
+      if (errJson?.error?.reason === 'PREMIUM_REQUIRED') {
+        detail = 'Spotify Premium erforderlich.';
+      }
+    } catch (_) {}
+    if (!options.silent) showToast(detail, 3500);
+    const err = new Error(detail);
+    err.status = 403;
+    throw err;
+  }
+
+  if (res.status === 404) {
+    const msg = 'Spotify-App am iPhone öffnen';
+    if (!options.silent) showToast(msg, 3500);
+    const err = new Error(msg);
+    err.status = 404;
+    throw err;
+  }
+
+  if (res.status === 204) return null;
+
+  const text = await res.text();
+  if (!res.ok) {
+    let errMsg = `Fehler ${res.status}`;
+    try {
+      const parsed = JSON.parse(text);
+      errMsg = parsed?.error?.message || errMsg;
+    } catch (_) {}
+    if (!options.silent) showToast(errMsg);
+    const err = new Error(errMsg);
+    err.status = res.status;
+    throw err;
+  }
+
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch (_) {
+    return null;
+  }
+}
+
+// ============================================================================
+// 3. GERÄTEWAHL & SPOTIFY CONNECT STEUERUNG
+// ============================================================================
+async function loadDevices(silent = false) {
+  try {
+    const data = await apiFetch('/v1/me/player/devices', { silent });
+    devices = (data && data.devices) ? data.devices : [];
+    pickPreferredDevice();
+    if (currentView().id === 'devices') render();
+    return devices;
+  } catch (_) {
+    return [];
+  }
+}
+
+function pickPreferredDevice() {
+  if (!devices.length) return null;
+
+  // Wenn manuell gewähltes Gerät noch existiert, behalten
+  if (selectedDeviceId) {
+    const existing = devices.find(d => d.id === selectedDeviceId);
+    if (existing) return existing;
+  }
+
+  // Bevorzugt das aktive Gerät oder eines mit "iPhone" im Namen
+  const activeDev = devices.find(d => d.is_active);
+  const iphoneDev = devices.find(d => /iphone/i.test(d.name || ''));
+  const chosen = activeDev || iphoneDev || devices[0];
+
+  if (chosen && chosen.id) {
+    selectedDeviceId = chosen.id;
+    localStorage.setItem(STORAGE_KEYS.DEVICE_ID, selectedDeviceId);
+  }
+  return chosen || null;
+}
+
+async function ensureTargetDeviceReady() {
+  await loadDevices(true);
+  const target = devices.find(d => d.id === selectedDeviceId) || pickPreferredDevice();
+  if (!target || !target.id) {
+    showToast('Spotify-App am iPhone öffnen', 3500);
+    return null;
+  }
+
+  // Vor dem ersten Play (oder wenn gewechselt) PUT /v1/me/player mit {device_id}
+  if (!hasTransferredInitialPlayback || !target.is_active) {
+    try {
+      await apiFetch('/v1/me/player', {
+        method: 'PUT',
+        body: JSON.stringify({ device_ids: [target.id], play: false }),
+        silent: true
+      });
+      hasTransferredInitialPlayback = true;
+    } catch (_) {
+      // Manche Connect-Geräte akzeptieren direktes Play mit device_id-Query
+    }
+  }
+  return target.id;
+}
+
+async function selectDevice(device) {
+  if (!device || !device.id) return;
+  selectedDeviceId = device.id;
+  localStorage.setItem(STORAGE_KEYS.DEVICE_ID, device.id);
+  try {
+    await apiFetch('/v1/me/player', {
+      method: 'PUT',
+      body: JSON.stringify({ device_ids: [device.id], play: playerState.is_playing })
+    });
+    hasTransferredInitialPlayback = true;
+    showToast('Verbunden mit ' + device.name);
+    await loadDevices(true);
+    await pollPlayerState();
+  } catch (_) {}
+  render();
+}
+
+async function togglePlayPause() {
+  try {
+    if (playerState.is_playing) {
+      const q = selectedDeviceId ? `?device_id=${encodeURIComponent(selectedDeviceId)}` : '';
+      await apiFetch('/v1/me/player/pause' + q, { method: 'PUT' });
+      playerState.is_playing = false;
+      updateHeaderStatus();
+      if (currentView().id === 'now-playing') renderNowPlayingInPlace();
+    } else {
+      const devId = await ensureTargetDeviceReady();
+      if (!devId) return;
+      await apiFetch(`/v1/me/player/play?device_id=${encodeURIComponent(devId)}`, { method: 'PUT' });
+      playerState.is_playing = true;
+      updateHeaderStatus();
+      if (currentView().id === 'now-playing') renderNowPlayingInPlace();
+    }
+    setTimeout(pollPlayerState, 400);
+  } catch (_) {}
+}
+
+async function playAlbumTrack(albumId, position) {
+  const devId = await ensureTargetDeviceReady();
+  if (!devId) return;
+  try {
+    await apiFetch(`/v1/me/player/play?device_id=${encodeURIComponent(devId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        context_uri: `spotify:album:${albumId}`,
+        offset: { position: Number(position) || 0 }
+      })
+    });
+    playerState.is_playing = true;
+    updateHeaderStatus();
+    navigateTo({ id: 'now-playing', title: 'Aktueller Titel', activeIndex: 0 });
+    setTimeout(pollPlayerState, 450);
+  } catch (_) {}
+}
+
+async function playSingleTrack(trackId) {
+  const devId = await ensureTargetDeviceReady();
+  if (!devId) return;
+  try {
+    await apiFetch(`/v1/me/player/play?device_id=${encodeURIComponent(devId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        uris: [`spotify:track:${trackId}`]
+      })
+    });
+    playerState.is_playing = true;
+    updateHeaderStatus();
+    navigateTo({ id: 'now-playing', title: 'Aktueller Titel', activeIndex: 0 });
+    setTimeout(pollPlayerState, 450);
+  } catch (_) {}
+}
+
+async function skipNext() {
+  const q = selectedDeviceId ? `?device_id=${encodeURIComponent(selectedDeviceId)}` : '';
+  try {
+    await apiFetch('/v1/me/player/next' + q, { method: 'POST' });
+    setTimeout(pollPlayerState, 450);
+  } catch (_) {}
+}
+
+async function skipPrevious() {
+  const q = selectedDeviceId ? `?device_id=${encodeURIComponent(selectedDeviceId)}` : '';
+  try {
+    await apiFetch('/v1/me/player/previous' + q, { method: 'POST' });
+    setTimeout(pollPlayerState, 450);
+  } catch (_) {}
+}
+
+async function setDeviceVolume(percent) {
+  const dev = getActiveOrSelectedDevice();
+  if (!dev || !dev.supports_volume) return;
+  const vol = Math.max(0, Math.min(100, Math.round(Number(percent))));
+  const q = `?volume_percent=${vol}` + (dev.id ? `&device_id=${encodeURIComponent(dev.id)}` : '');
+  try {
+    await apiFetch('/v1/me/player/volume' + q, { method: 'PUT', silent: true });
+    if (playerState.device) playerState.device.volume_percent = vol;
+  } catch (_) {}
+}
+
+function getActiveOrSelectedDevice() {
+  if (playerState.device && playerState.device.id) return playerState.device;
+  return devices.find(d => d.id === selectedDeviceId) || devices.find(d => d.is_active) || null;
+}
+
+// ============================================================================
+// 4. STATUS POLLING (ALLE 2 SEKUNDEN GET /v1/me/player)
+// ============================================================================
+async function pollPlayerState() {
+  if (!accessToken) return;
+  try {
+    const data = await apiFetch('/v1/me/player', { silent: true });
+    if (!data) {
+      playerState.is_playing = false;
+      updateHeaderStatus();
+      if (currentView().id === 'now-playing') renderNowPlayingInPlace();
+      return;
+    }
+
+    playerState = {
+      is_playing: Boolean(data.is_playing),
+      progress_ms: data.progress_ms || 0,
+      duration_ms: data.item ? data.item.duration_ms : 0,
+      item: data.item || null,
+      device: data.device || null
+    };
+
+    if (data.device && data.device.id && !selectedDeviceId) {
+      selectedDeviceId = data.device.id;
+      localStorage.setItem(STORAGE_KEYS.DEVICE_ID, selectedDeviceId);
+    }
+
+    updateHeaderStatus();
+    if (currentView().id === 'now-playing') {
+      renderNowPlayingInPlace();
+    }
+  } catch (_) {}
+}
+
+function updateHeaderStatus() {
+  const el = document.getElementById('play-status');
+  if (el) el.innerHTML = playerState.is_playing ? '&#9654;' : '&#9632;';
+}
+
+// ============================================================================
+// 5. BIBLIOTHEK & LOKALER CACHE (ALBEN, INTERPRETEN, TITEL)
+// ============================================================================
+function simplifyAlbum(albumObj) {
+  if (!albumObj || !albumObj.id) return null;
+  const images = albumObj.images || [];
+  const cover = (images[1] && images[1].url) || (images[0] && images[0].url) || (images[2] && images[2].url) || '';
+  const artistsArr = (albumObj.artists || []).map(a => a.name).filter(Boolean);
+  return {
+    id: albumObj.id,
+    name: albumObj.name || 'Unbekanntes Album',
+    artist: artistsArr.join(', ') || 'Unbekannter Interpret',
+    primaryArtist: artistsArr[0] || 'Unbekannter Interpret',
+    artists: artistsArr.length ? artistsArr : ['Unbekannter Interpret'],
+    cover: cover,
+    total_tracks: albumObj.total_tracks || 0
+  };
+}
+
+function simplifyTrack(trackObj) {
+  if (!trackObj || !trackObj.id) return null;
+  const album = trackObj.album || {};
+  const images = album.images || [];
+  const cover = (images[2] && images[2].url) || (images[1] && images[1].url) || (images[0] && images[0].url) || '';
+  const artists = (trackObj.artists || []).map(a => a.name).join(', ') || 'Unbekannter Interpret';
+  return {
+    id: trackObj.id,
+    name: trackObj.name || 'Unbekannter Titel',
+    artist: artists,
+    albumName: album.name || '',
+    cover: cover,
+    duration_ms: trackObj.duration_ms || 0
+  };
+}
+
+async function syncLibraryInBackground(forceToast = false) {
+  if (isSyncingLibrary || !accessToken) return;
+  isSyncingLibrary = true;
+  setSyncIndicator('↻');
+
+  try {
+    // 1. Alle gespeicherten Alben laden (limit=50, paginiert)
+    const allAlbums = [];
+    let offset = 0;
+    const limit = 50;
+    while (true) {
+      const page = await apiFetch(`/v1/me/albums?limit=${limit}&offset=${offset}`, { silent: !forceToast });
+      if (!page || !Array.isArray(page.items)) break;
+      for (const entry of page.items) {
+        const simplified = simplifyAlbum(entry.album || entry);
+        if (simplified) allAlbums.push(simplified);
+      }
+      if (!page.next || page.items.length < limit) break;
+      offset += limit;
+    }
+
+    savedAlbums = allAlbums;
+    savedAlbumIds = new Set(savedAlbums.map(a => a.id));
+    saveCache(STORAGE_KEYS.ALBUMS, savedAlbums);
+
+    if (['albums', 'artists', 'artist-albums', 'album-detail'].includes(currentView().id)) {
+      render();
+    }
+
+    // 2. Alle gespeicherten Titel laden (limit=50, paginiert)
+    const allTracks = [];
+    offset = 0;
+    while (true) {
+      const page = await apiFetch(`/v1/me/tracks?limit=${limit}&offset=${offset}`, { silent: !forceToast });
+      if (!page || !Array.isArray(page.items)) break;
+      for (const entry of page.items) {
+        const simplified = simplifyTrack(entry.track || entry);
+        if (simplified) allTracks.push(simplified);
+      }
+      if (!page.next || page.items.length < limit) break;
+      offset += limit;
+    }
+
+    savedTracks = allTracks;
+    saveCache(STORAGE_KEYS.TRACKS, savedTracks);
+
+    if (currentView().id === 'tracks') {
+      render();
+    }
+    if (forceToast) showToast('Bibliothek aktualisiert');
+  } catch (_) {
+    if (forceToast) showToast('Synchronisation fehlgeschlagen');
+  } finally {
+    isSyncingLibrary = false;
+    setSyncIndicator('');
+  }
+}
+
+function getGroupedArtists() {
+  const map = new Map();
+  for (const album of savedAlbums) {
+    const names = (album.artists && album.artists.length) ? album.artists : [album.artist];
+    for (const artistName of names) {
+      if (!map.has(artistName)) map.set(artistName, []);
+      map.get(artistName).push(album);
+    }
+  }
+  return Array.from(map.entries())
+    .sort((a, b) => a[0].localeCompare(b[0], 'de', { sensitivity: 'base' }))
+    .map(([name, albums]) => ({ name, albums }));
+}
+
+async function fetchAllAlbumTracks(albumId) {
+  if (albumTracksCache.has(albumId)) {
+    return albumTracksCache.get(albumId);
+  }
+  const tracks = [];
+  let offset = 0;
+  const limit = 50;
+  while (true) {
+    const page = await apiFetch(`/v1/albums/${encodeURIComponent(albumId)}/tracks?limit=${limit}&offset=${offset}`);
+    if (!page || !Array.isArray(page.items)) break;
+    page.items.forEach((t, idx) => {
+      tracks.push({
+        id: t.id,
+        name: t.name,
+        track_number: t.track_number || (offset + idx + 1),
+        position: offset + idx,
+        artists: (t.artists || []).map(a => a.name).join(', '),
+        duration_ms: t.duration_ms || 0
+      });
+    });
+    if (!page.next || page.items.length < limit) break;
+    offset += limit;
+  }
+  albumTracksCache.set(albumId, tracks);
+  return tracks;
+}
+
+// ============================================================================
+// 6. FAVORITEN (SPEICHERN / ENTFERNEN MIT OPTIMISTIC UI & ROLLBACK)
+// ============================================================================
+async function checkAlbumsSaved(ids) {
+  if (!ids.length) return {};
+  const result = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    try {
+      const bools = await apiFetch(`/v1/me/albums/contains?ids=${chunk.map(encodeURIComponent).join(',')}`, { silent: true });
+      if (Array.isArray(bools)) {
+        chunk.forEach((id, idx) => {
+          result[id] = Boolean(bools[idx]);
+          if (bools[idx]) savedAlbumIds.add(id);
+          else savedAlbumIds.delete(id);
+        });
+      }
+    } catch (_) {}
+  }
+  return result;
+}
+
+async function toggleAlbumFavorite(albumObj, event) {
+  if (event) event.stopPropagation();
+  const simplified = albumObj.primaryArtist ? albumObj : simplifyAlbum(albumObj);
+  if (!simplified) return;
+
+  const id = simplified.id;
+  const wasSaved = savedAlbumIds.has(id) || Boolean(searchContainsMap[id]);
+
+  // Snapshot für Rollback
+  const prevAlbums = savedAlbums.slice();
+  const prevContains = searchContainsMap[id];
+
+  // Optimistisches Update
+  if (wasSaved) {
+    savedAlbumIds.delete(id);
+    searchContainsMap[id] = false;
+    savedAlbums = savedAlbums.filter(a => a.id !== id);
+  } else {
+    savedAlbumIds.add(id);
+    searchContainsMap[id] = true;
+    if (!savedAlbums.some(a => a.id === id)) {
+      savedAlbums = [simplified, ...savedAlbums];
+    }
+  }
+  saveCache(STORAGE_KEYS.ALBUMS, savedAlbums);
+  render();
+
+  try {
+    await apiFetch(`/v1/me/albums?ids=${encodeURIComponent(id)}`, {
+      method: wasSaved ? 'DELETE' : 'PUT',
+      silent: true
+    });
+    showToast(wasSaved ? 'Aus Musik entfernt' : 'Zu Musik hinzugefügt');
+  } catch (err) {
+    // Rollback bei Fehler
+    savedAlbums = prevAlbums;
+    savedAlbumIds = new Set(prevAlbums.map(a => a.id));
+    searchContainsMap[id] = prevContains;
+    saveCache(STORAGE_KEYS.ALBUMS, savedAlbums);
+    render();
+    showToast('Fehler beim Speichern: ' + (err.message || 'Bitte erneut versuchen'));
+  }
+}
+
+// ============================================================================
+// 7. SUCHE (EIGENER MENÜPUNKT)
+// ============================================================================
+async function performSearch(query) {
+  const trimmed = (query || '').trim();
+  searchQuery = trimmed;
+  if (!trimmed) {
+    searchResults = [];
+    render();
+    return;
+  }
+  isSearching = true;
+  render();
+  try {
+    const data = await apiFetch(`/v1/search?type=album&limit=20&q=${encodeURIComponent(trimmed)}`);
+    const rawAlbums = (data && data.albums && data.albums.items) ? data.albums.items : [];
+    searchResults = rawAlbums.map(simplifyAlbum).filter(Boolean);
+    const ids = searchResults.map(a => a.id);
+    const contains = await checkAlbumsSaved(ids);
+    searchContainsMap = Object.assign({}, searchContainsMap, contains);
+  } catch (_) {
+    searchResults = [];
+  } finally {
+    isSearching = false;
+    currentView().activeIndex = 0;
+    render();
+  }
+}
+
+// ============================================================================
+// 8. NAVIGATION & MENÜ-RENDERING (ECHTER IPOD-AUFBAU)
+// ============================================================================
+function currentView() {
+  return viewStack[viewStack.length - 1];
+}
+
+function navigateTo(viewObj) {
+  viewStack.push(Object.assign({ activeIndex: 0, params: {} }, viewObj));
+  render();
+  onViewEntered(currentView());
+}
+
+function navigateBack() {
+  if (viewStack.length > 1) {
+    viewStack.pop();
+    render();
+  }
+}
+
+async function onViewEntered(view) {
+  if (view.id === 'devices') {
+    await loadDevices(false);
+  } else if (view.id === 'album-detail' && view.params.album) {
+    const album = view.params.album;
+    // Favoriten-Status dieses Albums verifizieren
+    checkAlbumsSaved([album.id]).then(() => {
+      if (currentView().id === 'album-detail') render();
+    });
+    if (!albumTracksCache.has(album.id)) {
+      try {
+        await fetchAllAlbumTracks(album.id);
+        if (currentView().id === 'album-detail') render();
+      } catch (_) {}
+    }
+  } else if (view.id === 'now-playing') {
+    pollPlayerState();
+  }
+}
+
+function buildItemsForView(view) {
+  switch (view.id) {
+    case 'root':
+      return [
+        { label: 'Musik', arrow: true, action: () => navigateTo({ id: 'music', title: 'Musik' }) },
+        { label: 'Suche', arrow: true, action: () => navigateTo({ id: 'search', title: 'Suche' }) },
+        { label: 'Aktueller Titel', arrow: true, action: () => navigateTo({ id: 'now-playing', title: 'Aktueller Titel' }) },
+        { label: 'Geräte', arrow: true, action: () => navigateTo({ id: 'devices', title: 'Geräte' }) },
+        { label: 'Einstellungen', arrow: true, action: () => navigateTo({ id: 'settings', title: 'Einstellungen' }) }
+      ];
+
+    case 'music':
+      return [
+        { label: 'Alben', sub: `${savedAlbums.length}`, arrow: true, action: () => navigateTo({ id: 'albums', title: 'Alben' }) },
+        { label: 'Interpreten', sub: `${getGroupedArtists().length}`, arrow: true, action: () => navigateTo({ id: 'artists', title: 'Interpreten' }) },
+        { label: 'Titel', sub: `${savedTracks.length}`, arrow: true, action: () => navigateTo({ id: 'tracks', title: 'Titel' }) }
+      ];
+
+    case 'albums':
+      return savedAlbums.map(album => ({
+        type: 'album',
+        album,
+        label: album.name,
+        sub: album.artist,
+        cover: album.cover,
+        arrow: true,
+        action: () => navigateTo({ id: 'album-detail', title: album.name, params: { album } })
+      }));
+
+    case 'artists':
+      return getGroupedArtists().map(group => ({
+        label: group.name,
+        sub: `${group.albums.length} ${group.albums.length === 1 ? 'Album' : 'Alben'}`,
+        arrow: true,
+        action: () => navigateTo({ id: 'artist-albums', title: group.name, params: { artistName: group.name } })
+      }));
+
+    case 'artist-albums': {
+      const artistName = view.params.artistName;
+      const group = getGroupedArtists().find(g => g.name === artistName);
+      const list = group ? group.albums : [];
+      return list.map(album => ({
+        type: 'album',
+        album,
+        label: album.name,
+        sub: album.artist,
+        cover: album.cover,
+        arrow: true,
+        action: () => navigateTo({ id: 'album-detail', title: album.name, params: { album } })
+      }));
+    }
+
+    case 'tracks':
+      return savedTracks.map(track => ({
+        label: track.name,
+        sub: track.artist,
+        cover: track.cover,
+        action: () => playSingleTrack(track.id)
+      }));
+
+    case 'album-detail': {
+      const album = view.params.album;
+      const tracks = albumTracksCache.get(album.id) || [];
+      return tracks.map(t => ({
+        label: `${t.track_number}. ${t.name}`,
+        sub: formatTime(t.duration_ms),
+        rightSub: true,
+        action: () => playAlbumTrack(album.id, t.position)
+      }));
+    }
+
+    case 'search':
+      return searchResults.map(album => ({
+        type: 'search-album',
+        album,
+        label: album.name,
+        sub: album.artist,
+        cover: album.cover,
+        heart: true,
+        arrow: true,
+        action: () => navigateTo({ id: 'album-detail', title: album.name, params: { album } })
+      }));
+
+    case 'devices':
+      return devices.map(dev => {
+        const isSelected = dev.id === selectedDeviceId || (dev.is_active && !selectedDeviceId);
+        return {
+          label: (isSelected ? '✓ ' : '') + dev.name,
+          sub: `${dev.type}${dev.is_active ? ' • Aktiv' : ''}`,
+          action: () => selectDevice(dev)
+        };
+      });
+
+    case 'settings': {
+      const activeDev = getActiveOrSelectedDevice();
+      return [
+        {
+          label: 'Bibliothek synchronisieren',
+          sub: isSyncingLibrary ? 'Lädt...' : `${savedAlbums.length} Alben, ${savedTracks.length} Titel`,
+          action: () => syncLibraryInBackground(true)
+        },
+        {
+          label: 'Geräte neu suchen',
+          sub: activeDev ? activeDev.name : 'Kein Gerät',
+          action: async () => {
+            await loadDevices(false);
+            showToast(`${devices.length} Gerät(e) gefunden`);
+            render();
+          }
+        },
+        {
+          label: 'Lokalen Cache leeren',
+          action: () => {
+            localStorage.removeItem(STORAGE_KEYS.ALBUMS);
+            localStorage.removeItem(STORAGE_KEYS.TRACKS);
+            albumTracksCache.clear();
+            showToast('Cache geleert – lade neu...');
+            syncLibraryInBackground(false);
+          }
+        },
+        {
+          label: 'Abmelden',
+          action: () => logout(false)
+        }
+      ];
+    }
+
+    default:
+      return [];
+  }
+}
+
+function render() {
+  const view = currentView();
+  document.getElementById('header-title').textContent = view.title || 'iPod';
+  updateHeaderStatus();
+
+  const display = document.getElementById('display');
+
+  if (view.id === 'now-playing') {
+    currentItems = [];
+    renderNowPlayingInPlace();
+    return;
+  }
+
+  currentItems = buildItemsForView(view);
+  if (view.activeIndex >= currentItems.length) {
+    view.activeIndex = Math.max(0, currentItems.length - 1);
+  }
+
+  let html = '';
+
+  // Suchleiste im Menüpunkt Suche
+  if (view.id === 'search') {
+    html += `
+      <form class="search-bar" id="search-form">
+        <input type="search" id="search-input" class="search-input" placeholder="Alben suchen..." value="${escapeHtml(searchQuery)}" autocomplete="off">
+        <button type="submit" class="search-btn">Los</button>
+      </form>
+    `;
+  }
+
+  // Album-Kopfzeile mit Cover & Herz-Button in jeder Albumansicht
+  if (view.id === 'album-detail' && view.params.album) {
+    const alb = view.params.album;
+    const isSaved = savedAlbumIds.has(alb.id);
+    html += `
+      <div class="album-banner">
+        ${alb.cover ? `<img src="${escapeHtml(alb.cover)}" alt="">` : `<div class="item-thumb"></div>`}
+        <div class="item-text">
+          <div class="item-title">${escapeHtml(alb.name)}</div>
+          <div class="sub-text">${escapeHtml(alb.artist)}</div>
+        </div>
+        <button class="heart-btn ${isSaved ? 'saved' : ''}" id="banner-heart-btn" title="Favorit umschalten">${isSaved ? '&#9829;' : '&#9825;'}</button>
+      </div>
+    `;
+  }
+
+  // Leerzustände prüfen
+  if (currentItems.length === 0) {
+    if (['albums', 'artists', 'artist-albums', 'tracks'].includes(view.id)) {
+      html += `<div class="empty-msg">${isSyncingLibrary ? 'Bibliothek wird geladen...' : 'Keine Musiktitel. Alben über Suche hinzufügen.'}</div>`;
+    } else if (view.id === 'album-detail') {
+      html += `<div class="empty-msg"> Lade Trackliste...</div>`;
+    } else if (view.id === 'search') {
+      html += `<div class="empty-msg">${isSearching ? 'Suche läuft...' : (searchQuery ? 'Keine Alben gefunden.' : 'Suchbegriff eingeben, um Alben zu finden.')}</div>`;
+    } else if (view.id === 'devices') {
+      html += `<div class="empty-msg">Kein aktives Gerät gefunden.<br><b>Spotify-App am iPhone öffnen</b> und hier erneut prüfen.</div>`;
+    }
+  } else {
+    html += currentItems.map((item, idx) => {
+      const isActive = idx === view.activeIndex;
+      const isSaved = item.album ? savedAlbumIds.has(item.album.id) : false;
+      return `
+        <div class="menu-item ${isActive ? 'active' : ''}" data-idx="${idx}">
+          <div class="item-left">
+            ${item.cover !== undefined ? (item.cover ? `<img class="item-thumb" src="${escapeHtml(item.cover)}" loading="lazy" alt="">` : `<div class="item-thumb"></div>`) : ''}
+            <div class="item-text">
+              <div class="item-title">${escapeHtml(item.label)}</div>
+              ${item.sub && !item.rightSub ? `<div class="sub-text">${escapeHtml(item.sub)}</div>` : ''}
+            </div>
+          </div>
+          <div class="item-right">
+            ${item.sub && item.rightSub ? `<span class="sub-text">${escapeHtml(item.sub)}</span>` : ''}
+            ${item.heart && item.album ? `<button class="heart-btn ${isSaved ? 'saved' : ''}" data-heart-idx="${idx}" title="Als Favorit speichern">${isSaved ? '&#9829;' : '&#9825;'}</button>` : ''}
+            ${item.arrow ? `<span>&gt;</span>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  display.innerHTML = html;
+
+  // Event-Bindings für dynamischen Content
+  const searchForm = document.getElementById('search-form');
+  if (searchForm) {
+    searchForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('search-input');
+      if (inp) {
+        inp.blur();
+        performSearch(inp.value);
+      }
+    });
+  }
+
+  const bannerHeart = document.getElementById('banner-heart-btn');
+  if (bannerHeart && view.params.album) {
+    bannerHeart.addEventListener('click', e => toggleAlbumFavorite(view.params.album, e));
+  }
+
+  display.querySelectorAll('.menu-item').forEach(row => {
+    row.addEventListener('click', () => {
+      const idx = Number(row.getAttribute('data-idx'));
+      view.activeIndex = idx;
+      if (currentItems[idx] && currentItems[idx].action) {
+        currentItems[idx].action();
+      }
+    });
+  });
+
+  display.querySelectorAll('[data-heart-idx]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const idx = Number(btn.getAttribute('data-heart-idx'));
+      const item = currentItems[idx];
+      if (item && item.album) toggleAlbumFavorite(item.album, e);
+    });
+  });
+
+  scrollActiveIntoView();
+}
+
+function renderNowPlayingInPlace() {
+  const display = document.getElementById('display');
+  const item = playerState.item;
+  const dev = getActiveOrSelectedDevice();
+
+  if (!item) {
+    display.innerHTML = `
+      <div class="now-playing">
+        <div class="empty-msg">
+          Aktuell keine Wiedergabe.<br>
+          ${dev ? `Verbunden: <b>${escapeHtml(dev.name)}</b>` : '<b>Spotify-App am iPhone öffnen</b>'}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const images = (item.album && item.album.images) || [];
+  const cover = (images[1] && images[1].url) || (images[0] && images[0].url) || '';
+  const artists = (item.artists || []).map(a => a.name).join(', ');
+  const albumName = (item.album && item.album.name) || '';
+  const albumId = item.album && item.album.id;
+  const isAlbumSaved = albumId ? savedAlbumIds.has(albumId) : false;
+  const pct = playerState.duration_ms > 0
+    ? Math.min(100, (playerState.progress_ms / playerState.duration_ms) * 100)
+    : 0;
+  const supportsVol = Boolean(dev && dev.supports_volume);
+  const volVal = (dev && typeof dev.volume_percent === 'number') ? dev.volume_percent : 50;
+
+  display.innerHTML = `
+    <div class="now-playing">
+      <div class="np-top">
+        ${cover ? `<img class="np-cover" src="${escapeHtml(cover)}" alt="">` : `<div class="np-cover"></div>`}
+        <div class="np-meta">
+          <div class="np-title">${escapeHtml(item.name)}</div>
+          <div class="np-artist">${escapeHtml(artists)}</div>
+          <div class="np-album">${escapeHtml(albumName)}</div>
+          <div class="np-device">${dev ? '&#128241; ' + escapeHtml(dev.name) : ''}</div>
+        </div>
+        ${albumId ? `<button class="heart-btn ${isAlbumSaved ? 'saved' : ''}" id="np-heart" title="Album speichern">${isAlbumSaved ? '&#9829;' : '&#9825;'}</button>` : ''}
+      </div>
+      ${supportsVol ? `
+        <div class="vol-row">
+          <span>&#128266;</span>
+          <input type="range" min="0" max="100" value="${volVal}" class="vol-slider" id="vol-slider">
+        </div>
+      ` : ''}
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="progress-times">
+          <span>${formatTime(playerState.progress_ms)}</span>
+          <span>${playerState.is_playing ? '&#9654; Spielt' : '&#10074;&#10074; Pause'}</span>
+          <span>-${formatTime(Math.max(0, playerState.duration_ms - playerState.progress_ms))}</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const npHeart = document.getElementById('np-heart');
+  if (npHeart && item.album) {
+    npHeart.addEventListener('click', e => toggleAlbumFavorite(item.album, e));
+  }
+
+  const volSlider = document.getElementById('vol-slider');
+  if (volSlider) {
+    volSlider.addEventListener('change', e => setDeviceVolume(e.target.value));
+  }
+}
+
+function scrollActiveIntoView() {
+  const display = document.getElementById('display');
+  const activeEl = display.querySelector('.menu-item.active');
+  if (activeEl) {
+    activeEl.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+function moveSelection(delta) {
+  const view = currentView();
+  if (view.id === 'now-playing') {
+    // Im Now-Playing-Screen Lautstärke per Scrollrad regeln, falls unterstützt
+    const dev = getActiveOrSelectedDevice();
+    if (dev && dev.supports_volume && typeof dev.volume_percent === 'number') {
+      const nextVol = Math.max(0, Math.min(100, dev.volume_percent + delta * 5));
+      dev.volume_percent = nextVol;
+      renderNowPlayingInPlace();
+      setDeviceVolume(nextVol);
+    }
+    return;
+  }
+  if (!currentItems.length) return;
+  view.activeIndex = (view.activeIndex + delta + currentItems.length) % currentItems.length;
+  const rows = document.querySelectorAll('#display .menu-item');
+  rows.forEach((r, idx) => r.classList.toggle('active', idx === view.activeIndex));
+  scrollActiveIntoView();
+}
+
+function activateCurrentItem() {
+  const view = currentView();
+  if (view.id === 'now-playing') return;
+  const item = currentItems[view.activeIndex];
+  if (item && item.action) {
+    item.action();
+  }
+}
+
+// ============================================================================
+// 9. CLICK-WHEEL & TOUCH-GESTEN
+// Anforderung 6:
+// - Mitte: Play/Pause
+// - Oben & Unten: Vor und Zurück (Track zurück / Track vor)
+// - Links & Rechts: Eine Menüebene zurück bzw. hinein
+// - Bestehende kreisförmige Touch-Gesten für Menü-Scrollen beibehalten
+// ============================================================================
 let angleStart = 0;
 const wheel = document.getElementById('wheel');
+
 wheel.addEventListener('touchstart', e => {
+  if (e.target.id === 'btn-center') return;
   const r = wheel.getBoundingClientRect();
-  angleStart = Math.atan2(e.touches[0].clientY - (r.top + r.height/2), e.touches[0].clientX - (r.left + r.width/2));
-});
+  angleStart = Math.atan2(
+    e.touches[0].clientY - (r.top + r.height / 2),
+    e.touches[0].clientX - (r.left + r.width / 2)
+  );
+}, { passive: true });
+
 wheel.addEventListener('touchmove', e => {
   const r = wheel.getBoundingClientRect();
-  const a = Math.atan2(e.touches[0].clientY - (r.top + r.height/2), e.touches[0].clientX - (r.left + r.width/2));
+  const a = Math.atan2(
+    e.touches[0].clientY - (r.top + r.height / 2),
+    e.touches[0].clientX - (r.left + r.width / 2)
+  );
   let d = a - angleStart;
-  if (d > Math.PI) d -= 2*Math.PI;
-  if (d < -Math.PI) d += 2*Math.PI;
-  if (Math.abs(d) > 0.4) {
-    activeIndex = (activeIndex + (d > 0 ? 1 : -1) + menuItems.length) % menuItems.length;
-    updateMenu();
+  if (d > Math.PI) d -= 2 * Math.PI;
+  if (d < -Math.PI) d += 2 * Math.PI;
+  if (Math.abs(d) > 0.35) {
+    moveSelection(d > 0 ? 1 : -1);
     angleStart = a;
   }
+}, { passive: true });
+
+// Mausrad-Unterstützung für Desktop-Tests auf dem Click-Wheel
+wheel.addEventListener('wheel', e => {
+  e.preventDefault();
+  moveSelection(e.deltaY > 0 ? 1 : -1);
+}, { passive: false });
+
+// Mitte: Play/Pause
+document.getElementById('btn-center').addEventListener('click', e => {
+  e.stopPropagation();
+  togglePlayPause();
 });
 
-document.getElementById('btn-center').addEventListener('click', () => alert('Ausgew\u00e4hlt: ' + menuItems[activeIndex]));
-document.getElementById('btn-play').addEventListener('click', () => { if (player) player.togglePlay(); });
-document.getElementById('btn-next').addEventListener('click', () => { if (player) player.nextTrack(); });
-document.getElementById('btn-prev').addEventListener('click', () => { if (player) player.previousTrack(); });
-document.getElementById('btn-menu').addEventListener('click', () => updateMenu());
+// Oben & Unten: Vor und Zurück (Track-Steuerung)
+document.getElementById('btn-menu').addEventListener('click', e => {
+  e.stopPropagation();
+  skipPrevious();
+});
 
-window.onload = () => { checkAuth(); updateMenu(); };
+document.getElementById('btn-play').addEventListener('click', e => {
+  e.stopPropagation();
+  skipNext();
+});
+
+// Links & Rechts: Eine Menüebene zurück bzw. hinein (Auswählen)
+document.getElementById('btn-prev').addEventListener('click', e => {
+  e.stopPropagation();
+  navigateBack();
+});
+
+document.getElementById('btn-next').addEventListener('click', e => {
+  e.stopPropagation();
+  activateCurrentItem();
+});
+
+// Tastatur-Steuerung als Ergänzung
+document.addEventListener('keydown', e => {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); moveSelection(1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); moveSelection(-1); }
+  else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); activateCurrentItem(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); navigateBack(); }
+  else if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+});
+
+// ============================================================================
+// 10. APP-START
+// ============================================================================
+async function startApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  render(); // Sofort aus localStorage rendern, ohne aufs Netz zu warten
+
+  // Geräte & Player-Status initial abrufen
+  await loadDevices(true);
+  await pollPlayerState();
+
+  // Alle 2 Sekunden GET /v1/me/player pollen
+  clearInterval(pollTimer);
+  pollTimer = setInterval(pollPlayerState, 2000);
+
+  // Bibliothek im Hintergrund aktualisieren
+  syncLibraryInBackground(false);
+}
+
+window.onload = () => {
+  render();
+  checkAuth();
+};
 </script>
+
+<!--
+================================================================================
+SPOTIFY DEVELOPER DASHBOARD – CHECKLISTE ZUR PRÜFUNG
+================================================================================
+1. App-Konfiguration & Redirect-URI:
+   - Im Dashboard (https://developer.spotify.com/dashboard) die App mit der
+     Client-ID `0b1ef6294a5a4b718e88303c978c7d45` öffnen -> "Settings".
+   - Unter "Redirect URIs" muss exakt eingetragen und gespeichert sein:
+     `https://hlcmn.github.io/spotify-oauth-redirect/`
+     (inklusive abschließendem Schrägstrich, Groß-/Kleinschreibung und https).
+   - Falls diese HTML-Datei auf einer anderen URL gehostet wird, muss die
+     Weiterleitungsseite unter `hlcmn.github.io/spotify-oauth-redirect/` den
+     `?code=...`-Parameter entweder direkt selbst verarbeiten (d. h. diese
+     `index.html` liegt genau dort) oder sauber an den Zielpfad weiterreichen.
+
+2. Development Mode vs. Extended Quota Mode ("User Management"):
+   - Solange sich die App im "Development Mode" befindet, müssen ALLE
+     Spotify-Accounts, die sich einloggen (insbesondere dein eigener Account),
+     explizit unter "User Management" mit vollständigem Namen und der
+     Spotify-E-Mail-Adresse eingetragen sein (max. 25 Nutzer). Andernfalls
+     antwortet die API trotz gültigem Login mit `403 Forbidden`.
+
+3. Spotify Premium Voraussetzung:
+   - Für steuernde Spotify-Connect-Endpunkte (`PUT /v1/me/player/play`,
+     `PUT /v1/me/player/pause`, `POST /v1/me/player/next`, `previous`,
+     `PUT /v1/me/player` und `volume`) verlangt Spotify zwingend ein aktives
+     Spotify-Premium-Abo auf dem angemeldeten Account (sonst `403 PREMIUM_REQUIRED`).
+
+4. Verwendete APIs / Berechtigungen im Dashboard:
+   - Unter "APIs used" sicherstellen, dass "Web API" aktiviert ist.
+     Das "Web Playback SDK" wird nicht mehr benötigt und kann deaktiviert werden.
+   - Nach dem Update einmal über "Einstellungen -> Abmelden" neu einloggen,
+     damit ein frisches Token mit den neuen Library-Scopes
+     (`user-library-read`, `user-library-modify`, `user-read-currently-playing`)
+     ausgestellt wird.
+
+5. iPhone / Spotify Connect Bereitschaft:
+   - Die Spotify-App muss auf dem iPhone im Vordergrund oder kurz zuvor aktiv
+     gewesen sein, damit das iPhone bei `GET /v1/me/player/devices` auftaucht
+     (im lokalen WLAN oder über mobiles Netz mit demselben Account eingeloggt).
+================================================================================
+-->
 </body>
 </html>
